@@ -57,16 +57,6 @@ class ApplicationResource extends Resource
         return (bool) auth()->user()?->hasAnyRole(['super-admin', 'app-owner']);
     }
 
-    public static function canCreate(): bool
-    {
-        return self::isSuperAdmin();
-    }
-
-    public static function canDelete($record): bool
-    {
-        return false; // Deactivate instead: keeps the audit trail and stops sign-ins.
-    }
-
     /** App owners only see the applications they own. */
     public static function getEloquentQuery(): Builder
     {

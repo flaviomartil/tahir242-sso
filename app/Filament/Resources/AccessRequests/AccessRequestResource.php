@@ -45,11 +45,6 @@ class AccessRequestResource extends Resource
         return (bool) auth()->user()?->hasAnyRole(['super-admin', 'app-owner', 'helpdesk', 'auditor']);
     }
 
-    public static function canCreate(): bool
-    {
-        return false; // People request access in the portal.
-    }
-
     public static function getNavigationBadge(): ?string
     {
         $count = static::getEloquentQuery()->pending()->count();

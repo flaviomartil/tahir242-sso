@@ -2,9 +2,22 @@
 
 namespace App\Providers;
 
+use App\Domain\Access\Models\AccessRequest;
+use App\Domain\Access\Models\AccessReviewCampaign;
+use App\Domain\Audit\Models\AuthEvent;
 use App\Domain\Audit\SecurityAlerts;
 use App\Domain\Federation\ApiScopes;
+use App\Domain\Federation\Models\Application;
+use App\Domain\Helpdesk\Models\Ticket;
+use App\Domain\Identity\Models\Department;
 use App\Domain\Identity\Models\User;
+use App\Domain\Requests\Models\ChangeRequest;
+use App\Domain\Requests\Models\NewStaffRequest;
+use App\Policies\AccessReviewCampaignPolicy;
+use App\Policies\ApplicationPolicy;
+use App\Policies\DepartmentPolicy;
+use App\Policies\ReadOnlyRecordPolicy;
+use App\Policies\UserPolicy;
 use App\Support\Database\SqlServerConnection;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
@@ -40,6 +53,7 @@ class AppServiceProvider extends ServiceProvider
             ->by('app:'.($request->attributes->get('application')?->getKey() ?? $request->ip())));
 
         $this->documentApi();
+        $this->registerPolicies();
 
         // Alert the security team whenever someone gets an admin-console role.
         Event::listen(function (RoleAttachedEvent $event): void {
@@ -63,6 +77,23 @@ class AppServiceProvider extends ServiceProvider
                 app(SecurityAlerts::class)->adminRoleGranted($event->model, $names, $by);
             }
         });
+    }
+
+    /**
+     * Admin console permissions. Filament authorizes create and edit pages and
+     * table actions through these policies, not through a resource's
+     * canCreate()/canEdit()/canDelete(), so the rules live here only.
+     */
+    private function registerPolicies(): void
+    {
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Application::class, ApplicationPolicy::class);
+        Gate::policy(AccessReviewCampaign::class, AccessReviewCampaignPolicy::class);
+        Gate::policy(Department::class, DepartmentPolicy::class);
+
+        foreach ([AccessRequest::class, ChangeRequest::class, NewStaffRequest::class, Ticket::class, AuthEvent::class] as $model) {
+            Gate::policy($model, ReadOnlyRecordPolicy::class);
+        }
     }
 
     /**

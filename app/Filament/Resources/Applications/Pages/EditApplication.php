@@ -31,7 +31,11 @@ class EditApplication extends EditRecord
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
         /** @var Application $record */
-        $record->update(Arr::except($data, ['redirect_uris']));
+        // The approval steps are super-admin settings. Their toggles are
+        // disabled for owners, which leaves an empty approval_policy in the
+        // form data: drop it so an owner's save keeps the stored steps.
+        $except = ApplicationResource::isSuperAdmin() ? ['redirect_uris'] : ['redirect_uris', 'approval_policy'];
+        $record->update(Arr::except($data, $except));
 
         if (ApplicationResource::isSuperAdmin() && array_key_exists('redirect_uris', $data)) {
             $record->client->forceFill([

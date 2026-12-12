@@ -107,10 +107,17 @@ it('files change requests under Requests in the admin console', function () {
 
 it('marks the required fields on the request forms', function () {
     $user = User::factory()->create();
+    makeApp('Lab Reports'); // something left to request
 
     foreach ([route('support.new'), route('access.request'), route('suggestions.new')] as $url) {
         $this->actingAs($user)->get($url)->assertOk()
             ->assertSee('<span class="sr-only"> (required)</span>', false)
             ->assertSee('Required');
     }
+});
+
+it('shows no empty application picker when there is nothing left to request', function () {
+    $this->actingAs(User::factory()->create())->get(route('access.request'))->assertOk()
+        ->assertSee('You already have, or have requested, every application that needs a request.')
+        ->assertDontSee('Choose an application…');
 });

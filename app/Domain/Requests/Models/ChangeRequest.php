@@ -16,6 +16,7 @@ use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * A user's suggestion or problem report for an application, handled by the
@@ -67,7 +68,7 @@ class ChangeRequest extends Model implements HasMedia, ViewableMedia
             ->acceptsMimeTypes(['image/png', 'image/jpeg', 'image/webp', 'application/pdf']);
     }
 
-    public function canViewMedia(?User $user): bool
+    public function canViewMedia(?User $user, Media $media): bool
     {
         return $user !== null && (
             $user->getKey() === $this->requested_by

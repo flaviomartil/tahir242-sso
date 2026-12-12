@@ -14,14 +14,13 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
-use Livewire\WithFileUploads;
+use App\Livewire\Concerns\PicksAttachments;
 
 #[Layout('layouts::app')]
 #[Title('Get IT help')]
 class NewTicket extends Component
 {
-    use WithFileUploads;
+    use PicksAttachments;
 
     /** Application slug from ?app=, preselects the application. */
     #[Url(as: 'app', except: '')]
@@ -36,9 +35,6 @@ class NewTicket extends Component
     public string $subject = '';
 
     public string $description = '';
-
-    /** @var array<int, TemporaryUploadedFile> */
-    public array $attachments = [];
 
     public function mount(): void
     {
@@ -65,9 +61,15 @@ class NewTicket extends Component
             'priority' => ['required', Rule::enum(TicketPriority::class)],
             'subject' => ['required', 'string', 'min:5', 'max:150'],
             'description' => ['required', 'string', 'min:10', 'max:5000'],
-            'attachments' => ['array', 'max:3'],
-            'attachments.*' => ['file', 'max:5120', 'mimes:png,jpg,jpeg,webp,pdf'],
-        ], attributes: ['application_id' => 'application', 'category_id' => 'category']);
+            ...$this->attachmentRules(),
+        ], attributes: [
+            'application_id' => 'application',
+            'category_id' => 'category',
+            'priority' => 'urgency',
+            'subject' => 'short summary',
+            'description' => 'details',
+            ...$this->attachmentAttributes(),
+        ]);
 
         RateLimiter::hit($key, 3600);
 

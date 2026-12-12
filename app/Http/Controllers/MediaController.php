@@ -18,7 +18,7 @@ class MediaController
         $media = Media::where('uuid', $uuid)->firstOrFail();
         $owner = $media->model;
 
-        abort_unless($owner instanceof ViewableMedia && $owner->canViewMedia($request->user()), 404);
+        abort_unless($owner instanceof ViewableMedia && $owner->canViewMedia($request->user(), $media), 404);
 
         if ($conversion !== null) {
             abort_unless($media->hasGeneratedConversion($conversion), 404);

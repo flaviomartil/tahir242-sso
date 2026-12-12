@@ -12,8 +12,7 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
-use Livewire\WithFileUploads;
+use App\Livewire\Concerns\PicksAttachments;
 
 /**
  * Suggest an improvement to an application; it goes to the application's
@@ -23,7 +22,7 @@ use Livewire\WithFileUploads;
 #[Layout('layouts::app')]
 class ChangeRequestForm extends Component
 {
-    use WithFileUploads;
+    use PicksAttachments;
 
     /** The application the suggestion is for (slug). */
     #[Url(as: 'app', except: '')]
@@ -36,9 +35,6 @@ class ChangeRequestForm extends Component
     public string $title = '';
 
     public string $description = '';
-
-    /** @var array<int, TemporaryUploadedFile> */
-    public array $attachments = [];
 
     public function mount(): void
     {
@@ -56,9 +52,15 @@ class ChangeRequestForm extends Component
             'priority' => ['required', Rule::enum(Priority::class)],
             'title' => ['required', 'string', 'min:5', 'max:150'],
             'description' => ['required', 'string', 'min:20', 'max:5000'],
-            'attachments' => ['array', 'max:3'],
-            'attachments.*' => ['file', 'max:5120', 'mimes:png,jpg,jpeg,webp,pdf'],
-        ], attributes: ['app' => 'application']);
+            ...$this->attachmentRules(),
+        ], attributes: [
+            'app' => 'application',
+            'type' => 'kind of suggestion',
+            'priority' => 'importance',
+            'title' => 'short summary',
+            'description' => 'details',
+            ...$this->attachmentAttributes(),
+        ]);
 
         $application = $this->application();
         $submit->handle(auth()->user(), $application, ChangeRequestType::from($this->type), $this->title, $this->description, Priority::from($this->priority), $this->attachments);

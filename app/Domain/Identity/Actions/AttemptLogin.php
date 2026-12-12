@@ -18,7 +18,8 @@ use Illuminate\Validation\ValidationException;
  * bind). It does NOT start the session; MFA may still be required.
  *
  * - Throttled per account and per IP (values from SecuritySettings).
- * - Generic error messages, so the form never reveals whether a user exists.
+ * - Generic error messages, so the form never reveals whether a user exists
+ *   or whether the password of a disabled account is right.
  * - Legacy MD5 hashes are upgraded to Argon2id on first successful login.
  */
 final readonly class AttemptLogin
@@ -48,21 +49,16 @@ final readonly class AttemptLogin
 
         $user = $this->verify($local, $identifier, $password);
 
-        if (! $user) {
+        // A disabled or locked account gets the same answer as a wrong
+        // password, and the attempt counts: otherwise the message would
+        // confirm the password and give unlimited guesses.
+        if (! $user || ! $user->status->canSignIn()) {
             RateLimiter::hit($accountKey, $decay);
             RateLimiter::hit($ipKey, $decay);
-            AuthEvent::record(AuthEventType::LoginFailed, $local, $identifier);
+            AuthEvent::record(AuthEventType::LoginFailed, $user ?? $local, $identifier, $user ? ['reason' => 'status:'.$user->status->value] : []);
 
             throw ValidationException::withMessages([
                 'identifier' => __('These credentials do not match our records.'),
-            ]);
-        }
-
-        if (! $user->status->canSignIn()) {
-            AuthEvent::record(AuthEventType::LoginFailed, $user, $identifier, ['reason' => 'status:'.$user->status->value]);
-
-            throw ValidationException::withMessages([
-                'identifier' => __('Your account is :status. Please contact the IT helpdesk.', ['status' => $user->status->value]),
             ]);
         }
 

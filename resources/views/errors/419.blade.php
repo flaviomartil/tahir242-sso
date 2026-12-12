@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => 419, 'title' => __('Your page expired'), 'message' => __('You were away for a while, so the form was reset for your safety. Go back, reload the page and try again.'), 'help' => false])

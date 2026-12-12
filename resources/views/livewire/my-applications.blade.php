@@ -53,7 +53,7 @@
             <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($items as $item)
                     @php($application = $item->application)
-                    <li wire:key="app-{{ $application->id }}" class="reveal" style="--reveal-delay: {{ min($loop->index, 8) * 40 }}ms">
+                    <li wire:key="app-{{ $application->id }}" class="reveal min-w-0" style="--reveal-delay: {{ min($loop->index, 8) * 40 }}ms">
                         <div class="group relative flex h-full flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-zinc-200 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary-900/5 hover:ring-primary-200 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:ring-primary-900">
                             <div class="flex items-start gap-4">
                                 <x-app-icon :name="$application->name" size="size-11" />

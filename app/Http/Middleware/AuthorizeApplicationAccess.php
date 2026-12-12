@@ -6,10 +6,10 @@ use App\Domain\Federation\Models\Application;
 use App\Domain\Federation\Models\ClientSession;
 use App\Domain\Federation\Oidc\AuthCodeRepository;
 use App\Domain\Identity\Actions\CompleteLogin;
+use App\Domain\Identity\Actions\EndSsoSession;
 use App\Domain\Identity\Models\User;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -27,6 +27,33 @@ use Symfony\Component\HttpFoundation\Response;
 class AuthorizeApplicationAccess
 {
     public function handle(Request $request, Closure $next): Response
+    {
+        return $this->friendlyError($request, $this->authorize($request, $next));
+    }
+
+    /**
+     * A broken application link (unknown or removed client, wrong redirect
+     * address) gets a page people can act on instead of OAuth JSON. Errors
+     * Passport sends back to the application stay redirects.
+     */
+    private function friendlyError(Request $request, Response $response): Response
+    {
+        if ($response->isRedirection() || $response->isSuccessful() || $request->expectsJson()
+            || ! str_contains((string) $response->headers->get('Content-Type'), 'json')) {
+            return $response;
+        }
+
+        $error = json_decode((string) $response->getContent(), true)['error'] ?? null;
+
+        return response()->view('oidc.error', [
+            'message' => $error === 'invalid_client'
+                ? __('This application link is out of date or the application is no longer connected to single sign-on. Please tell the IT helpdesk which link you used.')
+                : __('The application sent an invalid sign-in request. Please tell the IT helpdesk which application you were opening.'),
+            'reference' => is_string($error) ? $error : null,
+        ], $response->getStatusCode());
+    }
+
+    private function authorize(Request $request, Closure $next): Response
     {
         $clientId = (string) $request->query('client_id');
         // Client IDs are UUIDs; SQL Server errors on comparing anything else with that column.
@@ -62,9 +89,9 @@ class AuthorizeApplicationAccess
         $session = $request->session();
 
         if ($this->exceedsMaxAge($request)) {
-            Auth::guard('web')->logout();
-            $session->invalidate();
-            $session->regenerateToken();
+            // A full sign-out, so the applications opened in this session
+            // get their back-channel logout now rather than at the next sweep.
+            app(EndSsoSession::class)->handle($request);
             $session->put('url.intended', $request->fullUrl());
 
             return redirect()->route('login');

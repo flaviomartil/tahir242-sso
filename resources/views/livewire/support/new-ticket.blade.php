@@ -55,16 +55,10 @@
                     </label>
                 @endforeach
             </div>
+            @error('priority') <p class="{{ $error }}" role="alert">{{ $message }}</p> @enderror
         </fieldset>
 
-        <div>
-            <label for="attachments" class="{{ $label }}">Screenshots or files <span class="font-normal text-zinc-500">(up to 3, 5 MB each)</span></label>
-            <input wire:model="attachments" id="attachments" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.pdf"
-                   class="mt-2 block w-full text-sm text-zinc-600 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-700 hover:file:bg-zinc-200 dark:text-zinc-400 dark:file:bg-zinc-800 dark:file:text-zinc-200">
-            <p class="mt-1 text-xs text-zinc-500" wire:loading wire:target="attachments">Uploading…</p>
-            @error('attachments') <p class="{{ $error }}" role="alert">{{ $message }}</p> @enderror
-            @error('attachments.*') <p class="{{ $error }}" role="alert">{{ $message }}</p> @enderror
-        </div>
+        <x-attachment-picker :files="$attachments" />
 
         <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
             <a href="{{ route('requests.new') }}" class="inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-zinc-700 ring-1 ring-zinc-300 transition hover:bg-zinc-50 dark:text-zinc-200 dark:ring-zinc-700 dark:hover:bg-zinc-800"><x-heroicon-m-arrow-left class="size-4" /> Back</a>

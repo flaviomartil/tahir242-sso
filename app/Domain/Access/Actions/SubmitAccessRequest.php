@@ -38,15 +38,19 @@ final readonly class SubmitAccessRequest
             throw ValidationException::withMessages(['application' => __(':name already has access to :app.', ['name' => $subject->name, 'app' => $application->name])]);
         }
 
-        if (AccessRequest::pending()->where('user_id', $subject->getKey())->where('application_id', $application->getKey())->exists()) {
-            throw ValidationException::withMessages(['application' => __('A request for :app is already waiting for approval.', ['app' => $application->name])]);
-        }
-
         if ($accessUntil && $this->settings->max_request_days > 0 && $accessUntil->gt(now()->addDays($this->settings->max_request_days))) {
             throw ValidationException::withMessages(['access_until' => __('Access can be requested for at most :days days.', ['days' => $this->settings->max_request_days])]);
         }
 
         return DB::transaction(function () use ($requester, $application, $subject, $roleIds, $justification, $accessUntil) {
+            // Lock the person's row so two requests sent at the same moment
+            // are checked one after the other and only one is created.
+            User::query()->lockForUpdate()->findOrFail($subject->getKey());
+
+            if (AccessRequest::pending()->where('user_id', $subject->getKey())->where('application_id', $application->getKey())->exists()) {
+                throw ValidationException::withMessages(['application' => __('A request for :app is already waiting for approval.', ['app' => $application->name])]);
+            }
+
             $request = AccessRequest::create([
                 'application_id' => $application->getKey(),
                 'user_id' => $subject->getKey(),

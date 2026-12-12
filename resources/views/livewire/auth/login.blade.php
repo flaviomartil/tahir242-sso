@@ -67,7 +67,7 @@
             </div>
 
             {{-- Empty fields are caught here, in the browser: nothing is sent to the server. --}}
-            <form x-data="{ missing: '', submit() { const id = this.$root.querySelector('#identifier'); const pw = this.$root.querySelector('#password'); if (id && id.value.trim() === '') { this.missing = 'Enter your username or Employee ID.'; id.focus(); return; } if (pw.value === '') { this.missing = 'Enter your password.'; pw.focus(); return; } this.missing = ''; this.$wire.authenticate(); } }" x-on:submit.prevent="submit()" x-on:input="missing = ''" class="mt-8 space-y-5" novalidate>
+            <form x-data="{ missing: '', field: '', submit() { const id = this.$root.querySelector('#identifier'); const pw = this.$root.querySelector('#password'); if (id && id.value.trim() === '') { this.field = 'identifier'; this.missing = 'Enter your username or Employee ID.'; id.focus(); return; } if (pw.value === '') { this.field = 'password'; this.missing = 'Enter your password.'; pw.focus(); return; } this.missing = ''; this.$wire.authenticate(); } }" x-on:submit.prevent="submit()" x-on:input="missing = ''" class="mt-8 space-y-5" novalidate>
                 <x-text-input
                     wire:model="identifier"
                     name="identifier"
@@ -80,6 +80,8 @@
                     required
                     placeholder="e.g. ahmed.khan or 10234"
                 />
+                {{-- Each "empty field" message sits under the field it is about. --}}
+                <p x-show="missing && field === 'identifier'" x-text="missing" x-cloak class="-mt-3 flex items-center gap-1.5 text-sm font-medium text-primary-700 dark:text-primary-400" role="alert"></p>
 
                 <x-text-input
                     x-data="{ show: false }"
@@ -99,7 +101,7 @@
                     </button>
                 </x-text-input>
 
-                <p x-show="missing" x-text="missing" x-cloak class="flex items-center gap-1.5 text-sm font-medium text-primary-700 dark:text-primary-400" role="alert"></p>
+                <p x-show="missing && field === 'password'" x-text="missing" x-cloak class="-mt-3 flex items-center gap-1.5 text-sm font-medium text-primary-700 dark:text-primary-400" role="alert"></p>
 
                 <x-primary-button target="authenticate" loading="Signing in…">
                     Sign in <x-heroicon-o-arrow-right class="size-4 transition group-hover:translate-x-0.5" />

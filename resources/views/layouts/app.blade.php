@@ -64,9 +64,14 @@
 
         @auth
             {{-- Compact navigation on small screens --}}
-            <nav class="flex gap-1 overflow-x-auto border-t border-zinc-200/80 px-4 py-2 md:hidden dark:border-zinc-800" aria-label="Main">
+            {{-- Phones: the strip scrolls sideways. A fade on the right edge shows there is more, and the current tab is scrolled into view. --}}
+            <nav class="flex gap-1 overflow-x-auto border-t border-zinc-200/80 px-4 py-2 md:hidden dark:border-zinc-800" aria-label="Main"
+                 x-data="{ more: false, check() { this.more = this.$el.scrollLeft + this.$el.clientWidth < this.$el.scrollWidth - 4 } }"
+                 x-init="$el.querySelector('[aria-current]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); check()"
+                 x-on:scroll.passive="check()" x-on:resize.window="check()"
+                 x-bind:style="more ? '-webkit-mask-image: linear-gradient(to right, #000 80%, transparent); mask-image: linear-gradient(to right, #000 80%, transparent)' : ''">
                 @foreach ($nav as $item)
-                    <a href="{{ route($item['route']) }}" @class([
+                    <a href="{{ route($item['route']) }}" @if (request()->routeIs(...$item['match'])) aria-current="page" @endif @class([
                         'inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium',
                         'bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300' => request()->routeIs(...$item['match']),
                         'text-zinc-600 dark:text-zinc-300' => ! request()->routeIs(...$item['match']),

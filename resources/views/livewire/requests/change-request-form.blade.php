@@ -57,15 +57,9 @@
                         <option value="{{ $option->value }}">{{ $option->getLabel() }}</option>
                     @endforeach
                 </select>
+                @error('priority') <p class="mt-2 text-sm text-primary-700 dark:text-primary-400" role="alert">{{ $message }}</p> @enderror
             </div>
-            <div>
-                <label for="attachments" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200">Screenshots or files <span class="font-normal text-zinc-500">(up to 3)</span></label>
-                <input wire:model="attachments" id="attachments" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.pdf"
-                       class="mt-2 block w-full text-sm text-zinc-600 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-700 hover:file:bg-zinc-200 dark:text-zinc-400 dark:file:bg-zinc-800 dark:file:text-zinc-200">
-                <p class="mt-1 text-xs text-zinc-500" wire:loading wire:target="attachments">Uploading…</p>
-                @error('attachments') <p class="mt-2 text-sm text-primary-700 dark:text-primary-400" role="alert">{{ $message }}</p> @enderror
-                @error('attachments.*') <p class="mt-2 text-sm text-primary-700 dark:text-primary-400" role="alert">{{ $message }}</p> @enderror
-            </div>
+            <x-attachment-picker :files="$attachments" />
         </div>
 
         <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">

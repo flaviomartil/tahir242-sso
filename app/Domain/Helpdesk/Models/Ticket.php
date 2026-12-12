@@ -20,6 +20,7 @@ use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * A support ticket. Attachments are stored on the ticket; each file records
@@ -130,9 +131,18 @@ class Ticket extends Model implements HasMedia, ViewableMedia
             ->acceptsMimeTypes(['image/png', 'image/jpeg', 'image/webp', 'application/pdf']);
     }
 
-    public function canViewMedia(?User $user): bool
+    /** Files on internal notes are for the people handling the ticket only. */
+    public function canViewMedia(?User $user, Media $media): bool
     {
-        return $user !== null && Helpdesk::canView($this, $user);
+        if ($user === null || ! Helpdesk::canView($this, $user)) {
+            return false;
+        }
+
+        $commentId = $media->getCustomProperty('comment_id');
+        $onNote = $commentId !== null
+            && $this->comments()->whereKey($commentId)->where('kind', CommentKind::Note->value)->exists();
+
+        return ! $onNote || Helpdesk::canHandle($this, $user);
     }
 
     public function getActivitylogOptions(): LogOptions

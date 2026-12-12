@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => 500, 'title' => __('Something went wrong on our side'), 'message' => __('The error has been logged. Try again in a minute; if it keeps happening, tell the IT helpdesk what you were doing.')])

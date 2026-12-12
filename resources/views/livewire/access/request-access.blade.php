@@ -10,6 +10,11 @@
     @endif
 
     <form wire:submit="submit" class="mt-8 space-y-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+        @if ($available->isEmpty() && ! $selected)
+            {{-- Nothing left to ask for: no empty picker, just say so. --}}
+            <p class="text-sm text-zinc-600 dark:text-zinc-400">You already have, or have requested, every application that needs a request.</p>
+            <p class="text-sm"><a href="{{ route('home') }}" class="font-medium text-primary-700 underline-offset-2 hover:underline dark:text-primary-400">Go to my applications</a> · <a href="{{ route('access.requests') }}" class="font-medium text-primary-700 underline-offset-2 hover:underline dark:text-primary-400">See my requests</a></p>
+        @else
         <p class="text-xs text-zinc-500 dark:text-zinc-400"><span class="text-primary-600 dark:text-primary-400" aria-hidden="true">*</span> Required</p>
         <div>
             <label for="application" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200">Application<x-required /></label>
@@ -21,10 +26,8 @@
                 @endforeach
             </select>
             @error('application') <p class="mt-2 text-sm text-primary-700 dark:text-primary-400" role="alert">{{ $message }}</p> @enderror
-            @if ($available->isEmpty())
-                <p class="mt-2 text-sm text-zinc-500">You already have, or have requested, every available application.</p>
-            @endif
         </div>
+        @endif
 
         @if ($selected)
             @if ($selected->description)
@@ -66,7 +69,7 @@
                     @if ($needsHod)
                         <li>Head of department{{ $hod ? ' — '.$hod->name : ' (none on record; an administrator will approve)' }}</li>
                     @endif
-                    <li>Application owner{{ $selected->owner ? ' — '.$selected->owner->name : '' }}</li>
+                    <li>Application owner{{ $selected->owner ? ' — '.$selected->owner->name : ' (none on record; an administrator will approve)' }}</li>
                     @if ($selected->approval_policy['require_it_security'] ?? false)
                         <li>IT security</li>
                     @endif

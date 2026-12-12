@@ -22,6 +22,7 @@ enum AuthEventType: string implements HasColor, HasLabel
     case TrustedDeviceAdded = 'device.trusted';
     case TrustedDeviceRevoked = 'device.revoked';
     case PasswordChanged = 'password.changed';
+    case PasswordChangeFailed = 'password.change_failed';
     case UserProvisioned = 'user.provisioned';
 
     public function getLabel(): string
@@ -42,6 +43,7 @@ enum AuthEventType: string implements HasColor, HasLabel
             self::TrustedDeviceAdded => 'Computer remembered',
             self::TrustedDeviceRevoked => 'Remembered computer removed',
             self::PasswordChanged => 'Password changed',
+            self::PasswordChangeFailed => 'Wrong current password on password change',
             self::UserProvisioned => 'Account created from Active Directory',
         };
     }
@@ -49,7 +51,7 @@ enum AuthEventType: string implements HasColor, HasLabel
     public function getColor(): string
     {
         return match ($this) {
-            self::LoginFailed, self::LoginLocked, self::MfaFailed => 'danger',
+            self::LoginFailed, self::LoginLocked, self::MfaFailed, self::PasswordChangeFailed => 'danger',
             self::MfaReset, self::MfaDisabled, self::MfaRecoveryCodeUsed, self::SessionExpired => 'warning',
             self::LoginSucceeded, self::MfaSucceeded, self::MfaEnabled => 'success',
             default => 'gray',

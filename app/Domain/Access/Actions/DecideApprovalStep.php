@@ -33,6 +33,16 @@ final readonly class DecideApprovalStep
         }
 
         DB::transaction(function () use ($step, $approver, $approve, $comment) {
+            // Re-read under a row lock: when two approvers decide at the same
+            // moment, the second one finds the step already decided.
+            $locked = ApprovalStep::query()->lockForUpdate()->findOrFail($step->getKey());
+
+            if ($locked->status !== ApprovalStepStatus::Pending) {
+                throw ValidationException::withMessages(['comment' => __('Someone else has already decided this step.')]);
+            }
+
+            $step->setRawAttributes($locked->getAttributes(), true);
+
             $step->forceFill([
                 'status' => $approve ? ApprovalStepStatus::Approved : ApprovalStepStatus::Rejected,
                 'decided_by' => $approver->getKey(),

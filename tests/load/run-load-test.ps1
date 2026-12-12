@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Load test of the SSO's hot endpoints with Apache Bench (ships with XAMPP).
+  Load test of the SSO's hot endpoints with Apache Bench (ab.exe, in Apache's bin folder).
 
 .DESCRIPTION
   Measures discovery, JWKS, the login page and (optionally) the token
@@ -13,7 +13,7 @@
   for the secret (it is not echoed). Delete the application afterwards.
 
 .EXAMPLE
-  .\tests\load\run-load-test.ps1 -BaseUrl https://sso.example.com
+  .\tests\load\run-load-test.ps1 -BaseUrl https://sso.example.com -Ab C:\Apache24\bin\ab.exe
   .\tests\load\run-load-test.ps1 -BaseUrl https://sso.example.com -ClientId 9f1c...-... -Requests 500 -Concurrency 25
 #>
 param(
@@ -21,7 +21,8 @@ param(
     [string]$ClientId,
     [int]$Requests = 500,
     [int]$Concurrency = 20,
-    [string]$Ab = 'C:\xampp\apache\bin\ab.exe'
+    # Path to ab.exe; by default the one on the PATH.
+    [string]$Ab = 'ab'
 )
 
 $ErrorActionPreference = 'Stop'

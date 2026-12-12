@@ -7,12 +7,11 @@ use App\Domain\Helpdesk\Actions\ReplyToTicket;
 use App\Domain\Helpdesk\Enums\TicketStatus;
 use App\Domain\Helpdesk\Models\Ticket;
 use App\Domain\Helpdesk\Support\Helpdesk;
+use App\Livewire\Concerns\PicksAttachments;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
-use Livewire\WithFileUploads;
 
 /**
  * The requester's view of a ticket: the public conversation, a reply box,
@@ -21,15 +20,12 @@ use Livewire\WithFileUploads;
 #[Layout('layouts::app')]
 class TicketShow extends Component
 {
-    use WithFileUploads;
+    use PicksAttachments;
 
     #[Locked]
     public string $ulid;
 
     public string $body = '';
-
-    /** @var array<int, TemporaryUploadedFile> */
-    public array $attachments = [];
 
     public function mount(string $ulid): void
     {
@@ -41,9 +37,8 @@ class TicketShow extends Component
     {
         $this->validate([
             'body' => ['required', 'string', 'min:2', 'max:5000'],
-            'attachments' => ['array', 'max:3'],
-            'attachments.*' => ['file', 'max:5120', 'mimes:png,jpg,jpeg,webp,pdf'],
-        ], attributes: ['body' => 'message']);
+            ...$this->attachmentRules(),
+        ], attributes: ['body' => 'message', ...$this->attachmentAttributes()]);
 
         $reply->handle($this->ticket(), auth()->user(), $this->body, attachments: $this->attachments);
 

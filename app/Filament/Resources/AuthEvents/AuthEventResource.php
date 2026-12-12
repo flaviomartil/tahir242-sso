@@ -38,11 +38,6 @@ class AuthEventResource extends Resource
         return (bool) auth()->user()?->hasAnyRole(['super-admin', 'auditor', 'helpdesk']);
     }
 
-    public static function canCreate(): bool
-    {
-        return false;
-    }
-
     public static function table(Table $table): Table
     {
         return $table

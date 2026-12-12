@@ -36,10 +36,12 @@ class ListTickets extends ListRecords
         ];
     }
 
+    /**
+     * Every open ticket, so a new unassigned one is never hidden behind
+     * "Assigned to me"; the tab badges show how many are mine or unassigned.
+     */
     public function getDefaultActiveTab(): string
     {
-        $mine = TicketResource::getEloquentQuery()->active()->where('assignee_id', auth()->id())->exists();
-
-        return $mine ? 'mine' : 'unassigned';
+        return 'active';
     }
 }

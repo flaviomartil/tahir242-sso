@@ -54,11 +54,6 @@ class TicketResource extends Resource
         return (bool) auth()->user()?->hasAnyRole([...Helpdesk::AGENT_ROLES, 'app-owner']);
     }
 
-    public static function canCreate(): bool
-    {
-        return false;
-    }
-
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->handledBy(auth()->user());

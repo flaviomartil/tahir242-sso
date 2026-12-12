@@ -87,11 +87,7 @@
                       class="block w-full rounded-xl border-0 bg-white p-3 text-sm shadow-sm ring-1 ring-zinc-300 focus:outline-none focus:ring-2 focus:ring-primary-600 dark:bg-zinc-900 dark:ring-zinc-700"></textarea>
             @error('body') <p class="text-sm text-primary-700 dark:text-primary-400" role="alert">{{ $message }}</p> @enderror
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <input wire:model="attachments" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.pdf" aria-label="Attach files"
-                           class="block w-full text-sm text-zinc-600 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-zinc-700 hover:file:bg-zinc-200 dark:text-zinc-400 dark:file:bg-zinc-800 dark:file:text-zinc-200">
-                    @error('attachments.*') <p class="mt-1 text-sm text-primary-700 dark:text-primary-400" role="alert">{{ $message }}</p> @enderror
-                </div>
+                <x-attachment-picker :label="null" :files="$attachments" class="min-w-0 flex-1" />
                 <div class="flex shrink-0 justify-end gap-2">
                     @if ($isRequester && $ticket->status !== TicketStatus::Resolved)
                         <button type="button" wire:click="close" wire:confirm="Close this ticket? Only do this if the problem is solved."

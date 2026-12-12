@@ -46,21 +46,6 @@ class AccessReviewResource extends Resource
         return (bool) auth()->user()?->hasAnyRole(['super-admin', 'auditor']);
     }
 
-    public static function canCreate(): bool
-    {
-        return (bool) auth()->user()?->hasRole('super-admin');
-    }
-
-    public static function canEdit($record): bool
-    {
-        return false;
-    }
-
-    public static function canDelete($record): bool
-    {
-        return false; // Reviews are audit evidence.
-    }
-
     public static function form(Schema $schema): Schema
     {
         return $schema->components([

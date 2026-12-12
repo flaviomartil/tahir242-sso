@@ -65,21 +65,6 @@ class UserResource extends Resource
         return (bool) auth()->user()?->hasAnyRole(['super-admin', 'helpdesk']);
     }
 
-    public static function canCreate(): bool
-    {
-        return (bool) auth()->user()?->hasRole('super-admin');
-    }
-
-    public static function canEdit($record): bool
-    {
-        return (bool) auth()->user()?->hasRole('super-admin');
-    }
-
-    public static function canDelete($record): bool
-    {
-        return false; // Accounts are disabled, never deleted (audit trail).
-    }
-
     public static function getGloballySearchableAttributes(): array
     {
         return ['username', 'emp_id', 'name', 'email'];

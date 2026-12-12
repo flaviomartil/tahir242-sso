@@ -290,6 +290,21 @@ it('signs the user out of every application with back-channel logout', function 
     });
 });
 
+it('signs the user out of every application when max_age asks for a fresh sign-in', function () {
+    Http::fake();
+    [$app] = registerApp();
+    $user = assignedUser($app);
+    [, $challenge] = pkce();
+    obtainCode($user, $app, $challenge);
+
+    // The session started 5 minutes ago; the application wants at most 60 seconds.
+    $this->get(authorizeUrl($app, $challenge, ['max_age' => 60]))->assertRedirect(route('login'));
+
+    $this->assertGuest();
+    expect(ClientSession::first()->logged_out_at)->not->toBeNull();
+    Http::assertSent(fn ($request) => $request->url() === 'https://hr.example.test/sso/backchannel-logout');
+});
+
 it('signs the user out of every application when the SSO session expires', function () {
     Http::fake();
     [$app] = registerApp();

@@ -51,11 +51,6 @@ class ChangeRequestResource extends Resource
         return (bool) auth()->user()?->hasAnyRole(['super-admin', 'app-owner', 'helpdesk']);
     }
 
-    public static function canCreate(): bool
-    {
-        return false;
-    }
-
     public static function getEloquentQuery(): Builder
     {
         $user = auth()->user();

@@ -57,16 +57,6 @@ class ApplicationResource extends Resource
         return (bool) auth()->user()?->hasAnyRole(['super-admin', 'app-owner']);
     }
 
-    public static function canCreate(): bool
-    {
-        return self::isSuperAdmin();
-    }
-
-    public static function canDelete($record): bool
-    {
-        return false; // Deactivate instead: keeps the audit trail and stops sign-ins.
-    }
-
     /** App owners only see the applications they own. */
     public static function getEloquentQuery(): Builder
     {
@@ -109,9 +99,11 @@ class ApplicationResource extends Resource
                         ->columnSpanFull(),
                     Toggle::make('approval_policy.skip_hod')->label('Skip the head of department step')
                         ->helperText('Access requests: for applications every department uses the same way. The owner always approves.')
+                        ->disabled(! self::isSuperAdmin())
                         ->visible(fn (Get $get) => self::accessModeOf($get('access_mode')) !== AccessMode::Everyone),
                     Toggle::make('approval_policy.require_it_security')->label('Also require IT security approval')
                         ->helperText('Access requests: for sensitive applications (e.g. finance, patient data exports).')
+                        ->disabled(! self::isSuperAdmin())
                         ->visible(fn (Get $get) => self::accessModeOf($get('access_mode')) !== AccessMode::Everyone),
                 ]),
 

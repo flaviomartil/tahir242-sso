@@ -39,11 +39,6 @@ class DepartmentResource extends Resource
         return (bool) auth()->user()?->hasAnyRole(['super-admin', 'helpdesk']);
     }
 
-    public static function canDelete($record): bool
-    {
-        return false;
-    }
-
     public static function form(Schema $schema): Schema
     {
         return $schema->components([

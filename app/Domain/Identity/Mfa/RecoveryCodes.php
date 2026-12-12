@@ -3,6 +3,7 @@
 namespace App\Domain\Identity\Mfa;
 
 use App\Domain\Identity\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -37,23 +38,31 @@ final class RecoveryCodes
     }
 
     /**
-     * Uses up a code if it is valid.
+     * Uses up a code if it is valid. The user row is locked while the code is
+     * checked and removed, so two requests sending the same code at the same
+     * moment cannot both succeed.
      */
     public function consume(User $user, string $code): bool
     {
         $hash = $this->hash(Str::lower(trim($code)));
-        $stored = $user->two_factor_recovery_codes ?? [];
 
-        foreach ($stored as $index => $candidate) {
-            if (hash_equals($candidate, $hash)) {
-                unset($stored[$index]);
-                $user->forceFill(['two_factor_recovery_codes' => array_values($stored)])->save();
+        return DB::transaction(function () use ($user, $hash): bool {
+            /** @var User $locked */
+            $locked = User::query()->lockForUpdate()->findOrFail($user->getKey());
+            $stored = $locked->two_factor_recovery_codes ?? [];
 
-                return true;
+            foreach ($stored as $index => $candidate) {
+                if (hash_equals($candidate, $hash)) {
+                    unset($stored[$index]);
+                    $locked->forceFill(['two_factor_recovery_codes' => array_values($stored)])->save();
+                    $user->setRawAttributes($locked->getAttributes(), true);
+
+                    return true;
+                }
             }
-        }
 
-        return false;
+            return false;
+        });
     }
 
     private function hash(string $code): string

@@ -51,11 +51,6 @@ class NewStaffRequestResource extends Resource
         return (bool) auth()->user()?->hasAnyRole(['super-admin', 'helpdesk']);
     }
 
-    public static function canCreate(): bool
-    {
-        return false;
-    }
-
     public static function getNavigationBadge(): ?string
     {
         $count = NewStaffRequest::where('status', NewStaffStatus::Approved)->count();

@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => 403, 'title' => __('You can’t open this page'), 'message' => __('Your account doesn’t have access to it. If you need it for your work, ask your head of department or the IT helpdesk.')])

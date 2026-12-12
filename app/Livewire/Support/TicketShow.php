@@ -7,11 +7,11 @@ use App\Domain\Helpdesk\Actions\ReplyToTicket;
 use App\Domain\Helpdesk\Enums\TicketStatus;
 use App\Domain\Helpdesk\Models\Ticket;
 use App\Domain\Helpdesk\Support\Helpdesk;
+use App\Livewire\Concerns\PicksAttachments;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
-use App\Livewire\Concerns\PicksAttachments;
 
 /**
  * The requester's view of a ticket: the public conversation, a reply box,

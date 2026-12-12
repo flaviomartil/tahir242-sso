@@ -6,6 +6,7 @@ use App\Domain\Federation\Models\Application;
 use App\Domain\Helpdesk\Actions\OpenTicket;
 use App\Domain\Helpdesk\Enums\TicketPriority;
 use App\Domain\Helpdesk\Models\TicketCategory;
+use App\Livewire\Concerns\PicksAttachments;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
@@ -14,7 +15,6 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
-use App\Livewire\Concerns\PicksAttachments;
 
 #[Layout('layouts::app')]
 #[Title('Get IT help')]

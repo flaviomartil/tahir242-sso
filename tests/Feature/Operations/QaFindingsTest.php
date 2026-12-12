@@ -6,6 +6,7 @@ use App\Domain\Access\Enums\ApprovalStepStatus;
 use App\Domain\Helpdesk\Actions\OpenTicket;
 use App\Domain\Helpdesk\Actions\ReplyToTicket;
 use App\Domain\Helpdesk\Enums\TicketPriority;
+use App\Domain\Identity\Mfa\RecoveryCodes;
 use App\Domain\Identity\Models\Department;
 use App\Domain\Identity\Models\User;
 use App\Domain\Requests\Models\NewStaffRequest;
@@ -105,8 +106,8 @@ it('keeps files on internal notes away from the requester (S4)', function () {
 
 it('uses each recovery code only once (S7)', function () {
     [$user] = userWithMfa();
-    $codes = app(App\Domain\Identity\Mfa\RecoveryCodes::class)->regenerate($user);
-    $consume = fn () => app(App\Domain\Identity\Mfa\RecoveryCodes::class)->consume(User::find($user->id), $codes[0]);
+    $codes = app(RecoveryCodes::class)->regenerate($user);
+    $consume = fn () => app(RecoveryCodes::class)->consume(User::find($user->id), $codes[0]);
 
     expect($consume())->toBeTrue()
         ->and($consume())->toBeFalse()

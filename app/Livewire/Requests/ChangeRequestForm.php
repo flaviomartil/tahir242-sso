@@ -6,13 +6,13 @@ use App\Domain\Federation\Models\Application;
 use App\Domain\Requests\Actions\SubmitChangeRequest;
 use App\Domain\Requests\Enums\ChangeRequestType;
 use App\Domain\Requests\Enums\Priority;
+use App\Livewire\Concerns\PicksAttachments;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
-use App\Livewire\Concerns\PicksAttachments;
 
 /**
  * Suggest an improvement to an application; it goes to the application's

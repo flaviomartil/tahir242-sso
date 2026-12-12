@@ -14,6 +14,7 @@ use App\Filament\Resources\Applications\Pages\ListApplications;
 use App\Filament\Resources\Applications\RelationManagers\AssignmentsRelationManager;
 use App\Filament\Resources\Applications\RelationManagers\RolesRelationManager;
 use BackedEnum;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
@@ -81,9 +82,10 @@ class ApplicationResource extends Resource
                     Select::make('owner_user_id')->label('Application owner')->relationship('owner', 'name')
                         ->searchable(['name', 'username', 'emp_id'])
                         ->getOptionLabelFromRecordUsing(fn (User $record) => "{$record->name} ({$record->username})")
+                        ->helperText(self::lockedHelperText(null, 'Only a super-admin can change the application owner. Ask the IT helpdesk.'))
                         ->disabled(! self::isSuperAdmin()),
                     Toggle::make('active')->default(true)->inline(false)
-                        ->helperText('Inactive applications cannot sign anyone in.')
+                        ->helperText(self::lockedHelperText('Inactive applications cannot sign anyone in.', 'Only a super-admin can change this. Ask the IT helpdesk.'))
                         ->disabled(! self::isSuperAdmin()),
                 ]),
 
@@ -95,14 +97,15 @@ class ApplicationResource extends Resource
                 ->schema([
                     Radio::make('access_mode')->hiddenLabel()->options(AccessMode::class)
                         ->default(AccessMode::Assigned)->required()->live()
+                        ->helperText(self::lockedHelperText(null, 'Only a super-admin can change who can open it. Ask the IT helpdesk.'))
                         ->disabled(! self::isSuperAdmin())
                         ->columnSpanFull(),
                     Toggle::make('approval_policy.skip_hod')->label('Skip the head of department step')
-                        ->helperText('Access requests: for applications every department uses the same way. The owner always approves.')
+                        ->helperText(self::lockedHelperText('Access requests: for applications every department uses the same way. The owner always approves.', 'Only a super-admin can change the approval steps. Ask the IT helpdesk.'))
                         ->disabled(! self::isSuperAdmin())
                         ->visible(fn (Get $get) => self::accessModeOf($get('access_mode')) !== AccessMode::Everyone),
                     Toggle::make('approval_policy.require_it_security')->label('Also require IT security approval')
-                        ->helperText('Access requests: for sensitive applications (e.g. finance, patient data exports).')
+                        ->helperText(self::lockedHelperText('Access requests: for sensitive applications (e.g. finance, patient data exports).', 'Only a super-admin can change the approval steps. Ask the IT helpdesk.'))
                         ->disabled(! self::isSuperAdmin())
                         ->visible(fn (Get $get) => self::accessModeOf($get('access_mode')) !== AccessMode::Everyone),
                 ]),
@@ -119,25 +122,26 @@ class ApplicationResource extends Resource
                         ->visible(fn (?Application $record) => $record !== null),
                     TagsInput::make('redirect_uris')->label('Redirect URIs')->required()
                         ->placeholder('https://hr.example.com/sso/callback')
-                        ->helperText('Exact URLs the SSO may send sign-in results to. Press Enter after each.')
+                        ->helperText(self::lockedHelperText('Exact URLs the SSO may send sign-in results to. Press Enter after each.', 'Only a super-admin can change the sign-on settings. Ask the IT helpdesk.'))
                         ->nestedRecursiveRules(['url', 'max:500'])
                         ->disabled(! self::isSuperAdmin())
                         ->dehydrated(),
                     TagsInput::make('post_logout_redirect_uris')->label('Post-logout redirect URIs')
                         ->placeholder('https://hr.example.com/')
+                        ->helperText(self::lockedHelperText(null, 'Only a super-admin can change the sign-on settings. Ask the IT helpdesk.'))
                         ->nestedRecursiveRules(['url', 'max:500'])
                         ->disabled(! self::isSuperAdmin()),
                     TextInput::make('backchannel_logout_uri')->label('Back-channel logout URI')->url()->maxLength(500)
                         ->placeholder('https://hr.example.com/sso/backchannel-logout')
-                        ->helperText('Called server-to-server when a user signs out of SSO, so the application can end its own session.')
+                        ->helperText(self::lockedHelperText('Called server-to-server when a user signs out of SSO, so the application can end its own session.', 'Only a super-admin can change the sign-on settings. Ask the IT helpdesk.'))
                         ->disabled(! self::isSuperAdmin()),
                     Toggle::make('require_pkce')->label('Require PKCE')->default(true)
-                        ->helperText('Keep on. Turn off only for a server-side application that keeps its client secret and whose software cannot send PKCE (for example Moodle or Koha). The secret then protects the sign-in code instead.')
+                        ->helperText(self::lockedHelperText('Keep on. Turn off only for a server-side application that keeps its client secret and whose software cannot send PKCE (for example Moodle or Koha). The secret then protects the sign-in code instead.', 'Only a super-admin can change the sign-on settings. Ask the IT helpdesk.'))
                         ->disabled(! self::isSuperAdmin()),
                     CheckboxList::make('api_scopes')->label('Server-to-server API')
                         ->options(ApiScopes::all())
                         ->default(ApiScopes::DEFAULTS)
-                        ->helperText(fn () => new HtmlString('What this application may do with its client ID and secret (client credentials). Always limited to its own users. <a href="'.url('/docs/api').'" target="_blank" class="underline">API documentation</a>'))
+                        ->helperText(self::lockedHelperText(new HtmlString('What this application may do with its client ID and secret (client credentials). Always limited to its own users. <a href="'.url('/docs/api').'" target="_blank" class="underline">API documentation</a>'), 'Only a super-admin can change the sign-on settings. Ask the IT helpdesk.'))
                         ->disabled(! self::isSuperAdmin()),
                 ]),
         ]);
@@ -197,5 +201,22 @@ class ApplicationResource extends Resource
     public static function isSuperAdmin(): bool
     {
         return (bool) auth()->user()?->hasRole('super-admin');
+    }
+
+    /**
+     * Helper text for a field only a super-admin may change. Super-admins
+     * keep the normal hint; everyone else also sees why the field is locked.
+     */
+    private static function lockedHelperText(string|HtmlString|null $helperText, string $lockedMessage): Closure
+    {
+        return function () use ($helperText, $lockedMessage) {
+            if (self::isSuperAdmin()) {
+                return $helperText;
+            }
+
+            $text = trim((filled((string) $helperText) ? (string) $helperText.' ' : '').$lockedMessage);
+
+            return $helperText instanceof HtmlString ? new HtmlString($text) : $text;
+        };
     }
 }

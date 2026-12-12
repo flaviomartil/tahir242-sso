@@ -12,6 +12,9 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The application form now tells application owners why the approval steps, who can open
   it, and the sign-on settings are locked: only a super-admin can change them, so they
   should ask the IT helpdesk.
+- Error pages show a reason only when the code throws it as
+  `ShownToUserHttpException`, meant for users; other exceptions (including
+  `abort()`, missing routes and records) keep the default text.
 
 ## [1.3.0] - 2026-12-12
 

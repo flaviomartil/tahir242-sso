@@ -4,20 +4,21 @@ rem ---------------------------------------------------------------------------
 rem  SSO - FIRST installation on the server (cmd only, no internet).
 rem
 rem  1. Extract the release zip into the web folder, e.g.
-rem       mkdir C:\xampp\htdocs\sso
-rem       tar -xf sso-vX.Y.Z.zip -C C:\xampp\htdocs\sso
+rem       mkdir C:\sso
+rem       tar -xf sso-vX.Y.Z.zip -C C:\sso
 rem  2. Run this script once from anywhere:
-rem       C:\xampp\htdocs\sso\deploy\install.cmd
+rem       C:\sso\deploy\install.cmd
 rem     The first run creates .env from .env.example and stops: fill it in
 rem     with Notepad, then run the script again.
 rem
-rem  PHP: C:\xampp\php84\php.exe, or set PHP=<path to php.exe> before running.
+rem  PHP: the PHP variable if set (set PHP=C:\php\php.exe), otherwise the
+rem  first php.exe on the PATH.
 rem  For later versions use deploy\update.cmd, never this script.
 rem ---------------------------------------------------------------------------
 
 for %%I in ("%~dp0..") do set "ROOT=%%~fI"
-if not defined PHP if exist "C:\xampp\php84\php.exe" set "PHP=C:\xampp\php84\php.exe"
-if not defined PHP set "PHP=php"
+if not defined PHP for /f "delims=" %%P in ('where php 2^>nul') do if not defined PHP set "PHP=%%P"
+if not defined PHP (echo PHP not found: run  set PHP=^<full path to php.exe^>  first, or add PHP to the PATH. & exit /b 1)
 cd /d "%ROOT%" || exit /b 1
 
 echo SSO - first installation in %ROOT%

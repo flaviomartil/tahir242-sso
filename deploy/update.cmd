@@ -3,13 +3,14 @@ setlocal EnableExtensions
 rem ---------------------------------------------------------------------------
 rem  SSO - install a NEW VERSION over the running one (cmd only).
 rem
-rem    C:\xampp\htdocs\sso\deploy\update.cmd D:\Releases\sso-vX.Y.Z.zip
+rem    C:\sso\deploy\update.cmd D:\Releases\sso-vX.Y.Z.zip
 rem
 rem  Keeps .env and storage\ (keys, uploads, logs). Removes the old code first,
 rem  so files deleted in the new version do not linger. The site shows a
 rem  maintenance page for the minute or two this takes.
 rem
-rem  PHP: C:\xampp\php84\php.exe, or set PHP=<path to php.exe> before running.
+rem  PHP: the PHP variable if set (set PHP=C:\php\php.exe), otherwise the
+rem  first php.exe on the PATH.
 rem ---------------------------------------------------------------------------
 
 rem This script is replaced by the new version while it runs, and cmd reads
@@ -25,8 +26,8 @@ if not defined SSO_UPDATE_COPY (
 
 set "ROOT=%SSO_ROOT%"
 set "ZIP=%~f1"
-if not defined PHP if exist "C:\xampp\php84\php.exe" set "PHP=C:\xampp\php84\php.exe"
-if not defined PHP set "PHP=php"
+if not defined PHP for /f "delims=" %%P in ('where php 2^>nul') do if not defined PHP set "PHP=%%P"
+if not defined PHP (echo PHP not found: run  set PHP=^<full path to php.exe^>  first, or add PHP to the PATH. & exit /b 1)
 
 if "%~1"=="" (echo Usage: deploy\update.cmd ^<release zip^> & exit /b 1)
 if not exist "%ZIP%" (echo Release not found: %ZIP% & exit /b 1)

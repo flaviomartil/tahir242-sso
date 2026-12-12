@@ -4,7 +4,7 @@ rem ---------------------------------------------------------------------------
 rem  SSO - creates the ONE Windows scheduled task the SSO needs.
 rem  Run once, in a cmd window opened "as administrator":
 rem
-rem    C:\xampp\htdocs\sso\deploy\scheduled-task.cmd [account]
+rem    C:\sso\deploy\scheduled-task.cmd [account]
 rem
 rem  Every minute it runs `php artisan schedule:run`, which sends emails,
 rem  WhatsApp and push messages, passes sign-outs to applications, escalates
@@ -13,12 +13,13 @@ rem  backup. No other service or worker is needed.
 rem
 rem  [account] is the Windows account the task runs as; use the same account
 rem  as Apache so both can write to storage\. Default: SYSTEM.
-rem  PHP: C:\xampp\php84\php.exe, or set PHP=<path to php.exe> before running.
+rem  PHP: the PHP variable if set (set PHP=C:\php\php.exe), otherwise the
+rem  first php.exe on the PATH.
 rem ---------------------------------------------------------------------------
 
 for %%I in ("%~dp0..") do set "ROOT=%%~fI"
-if not defined PHP if exist "C:\xampp\php84\php.exe" set "PHP=C:\xampp\php84\php.exe"
-if not defined PHP (echo Set PHP=^<full path to php.exe^> first. & exit /b 1)
+if not defined PHP for /f "delims=" %%P in ('where php 2^>nul') do if not defined PHP set "PHP=%%P"
+if not defined PHP (echo PHP not found: run  set PHP=^<full path to php.exe^>  first, or add PHP to the PATH. & exit /b 1)
 set "ACCOUNT=%~1"
 if "%ACCOUNT%"=="" set "ACCOUNT=SYSTEM"
 set "TASK=SSO scheduler"

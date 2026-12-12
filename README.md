@@ -39,7 +39,7 @@ installs on servers **without internet access** from a single release zip.
 |---|---|
 | PHP | 8.4 with `pdo_sqlsrv`, `ldap`, `sodium`, `openssl`, `curl`, `mbstring`, `zip`, `fileinfo`, `gd`, `intl` |
 | Database | SQL Server 2017 or later (2012 and 2014 work) |
-| Web server | Apache with `mod_rewrite` (for example XAMPP) |
+| Web server | Apache 2.4 with `mod_rewrite` and `mod_ssl` |
 | Build only | Composer 2, Node.js 20+ |
 
 ## Quick start (development)
@@ -62,7 +62,9 @@ Open `APP_URL/login`. The admin console is at `/admin`.
 
 Download `sso-vX.Y.Z.zip` from [Releases](https://github.com/tahir242/sso/releases) and follow
 the **[deployment guide](docs/deployment.md)**: first installation with `deploy\install.cmd`,
-updates with `deploy\update.cmd <zip>`, background jobs with one Windows scheduled task.
+updates with `deploy\update.cmd <zip>`, background jobs with one Windows scheduled task. The
+server needs no internet, Composer or Node.js. Development and test servers can follow Git
+instead ([section 5](docs/deployment.md#5-development-and-test-servers-from-git)).
 
 ## Commands
 

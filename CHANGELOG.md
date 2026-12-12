@@ -7,6 +7,24 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-12
+
+### Security
+
+- Admin console permissions are enforced on the pages themselves, not only by hiding buttons.
+  Filament authorizes create and edit pages through model policies, and there were none: a
+  helpdesk agent could open their own account and give themselves super-admin, application
+  owners could register applications and auditors could start access reviews. The rules now
+  live in policies (`app/Policies`).
+- Change password allows 5 wrong current passwords, then a 15-minute wait; failures are logged.
+- A disabled account gets the same sign-in error as a wrong password, and the attempt counts
+  toward lockout, so the form no longer confirms a disabled account's password.
+- An application asking for a fresh sign-in (`max_age`) now ends the SSO session with single
+  logout, so the other applications are signed out at once.
+- Files attached to internal helpdesk notes are only served to people handling the ticket.
+- A recovery code can no longer be used twice by two requests at the same moment.
+- Filament 5.12.5 and a patched `web-token/jwt-library` (22 advisories); `ws` 8.23.2.
+
 ### Added
 
 - Settings → System information: server, PHP (version, extensions, OPcache), Laravel and
@@ -20,6 +38,27 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (`php artisan optimize`) it ignored `phpunit.xml` and used the server's database. Tests now
   never load cached configuration, and refuse to start unless the database is an in-memory
   SQLite database or one whose name ends in `_test`.
+- Only super-admins change an application's approval steps (skip the head of department,
+  require IT security); an owner's save keeps them.
+- Two approvers deciding the same step at once no longer advance the request twice, and two
+  identical access requests sent at once no longer both get created.
+- New-staff requests refuse an email that already has an account and a person who already has
+  an open request.
+- Attachments on the ticket, suggestion and reply forms are checked as soon as they are picked,
+  listed, and can be removed; a wrong file no longer makes every later submit fail.
+- Error messages name fields the way the forms label them; a wrong urgency shows an error.
+- My applications no longer overflows on phones; the phone tab strip shows that it scrolls.
+- Sign-in shows the "enter your username" message under the username field.
+- Admin → Tickets opens on All open, so new unassigned tickets are visible.
+- Request access hides the empty picker when there is nothing left to request, and says when an
+  administrator approves in place of a missing application owner.
+
+### Changed
+
+- Broken application links (unknown or removed client) and 403, 404, 419, 429, 500 and 503
+  errors show branded pages with a way home and to IT help, instead of JSON or framework pages.
+- Dependencies: Laravel 13.46, Livewire 4.4.12, Spatie packages, predis 3.8 and the frontend
+  build tools.
 
 ## [1.2.0] - 2026-11-26
 
@@ -114,7 +153,8 @@ First public release.
   the `tahir242/sso-client` PHP library.
 - SQL Server 2012 and 2014 compatibility.
 
-[Unreleased]: https://github.com/tahir242/sso/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/tahir242/sso/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/tahir242/sso/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/tahir242/sso/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/tahir242/sso/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/tahir242/sso/releases/tag/v1.0.0

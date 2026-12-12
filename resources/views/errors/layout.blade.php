@@ -2,14 +2,15 @@
     Shared error page. Reads nothing from the database, so it still renders
     when the database is the reason for the error.
 
-    For 403, 404 and 429 the reason the code gave (for example
-    abort(403, 'This ticket belongs to another department.')) is shown under
-    the heading instead of the default text. A 500 message can contain
-    internal details, so it is never shown.
+    A reason is shown under the heading only when the code threw it as a
+    ShownToUserHttpException, which marks the message as written for users.
+    Every other exception keeps the default text: framework messages (for
+    example about a missing route or record, a policy refusal, or throttling)
+    and plain abort() messages can contain internal details.
 --}}
 @php
-    $reason = in_array($code, [403, 404, 429])
-        && isset($exception)
+    $reason = isset($exception)
+        && $exception instanceof \App\Exceptions\ShownToUserHttpException
         && trim($exception->getMessage()) !== ''
         ? $exception->getMessage()
         : $message;
